@@ -1,0 +1,12 @@
+SYNTHETIC TRAINING EXAMPLE — NOT A REAL CASE
+
+IN THE FICTIONAL HIGH COURT OF SAMPLE STATE
+Sample Citizen v. Sample Department
+
+JUDGMENT
+
+This fictional appeal concerns whether a public office gave adequate notice before refusing an application. The trial forum found that the applicant had not received a copy of the decision. The appellant submits that the absence of notice prevented a meaningful opportunity to respond. The respondent argues that the governing procedure was followed.
+
+The issue is whether the applicant received a fair opportunity to be heard. A fair hearing requires notice and a reasonable opportunity to present relevant material. On this hypothetical record, the department has produced no proof of service. The refusal is therefore set aside and the matter is remitted for reconsideration after notice to both parties.
+
+This text is invented solely for software testing and does not describe actual law, people, courts, or proceedings.
