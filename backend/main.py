@@ -1,13 +1,15 @@
 """FastAPI application for Indian judgment analysis."""
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-
+from starlette.concurrency import run_in_threadpool
 from backend.schemas.judgment import AnalysisResponse, JudgmentInput
+from backend.routers.dataset import router as dataset_router
 from backend.services.extraction import ExtractionError, extract_pdf_text
 from backend.services.opennyai_service import OpenNyAIService, OpenNyAIUnavailable
 
 app = FastAPI(title="Indian Judgment Research API", version="0.1.0")
 nlp_service = OpenNyAIService()
+app.state.nlp_service = nlp_service
+app.include_router(dataset_router)
 
 
 @app.get("/health")
@@ -43,7 +45,9 @@ async def analyze_judgment(request: Request) -> AnalysisResponse:
             raise HTTPException(status_code=422, detail="Judgment text is empty.")
         if len(text) > 1_000_000:
             raise HTTPException(status_code=413, detail="Judgment text exceeds the 1,000,000 character limit.")
-        result = nlp_service.analyze(text)
+        # Keep blocking model inference off the event loop so dataset work and
+        # lightweight endpoints can continue to respond while inference runs.
+        result = await run_in_threadpool(nlp_service.analyze, text)
         return AnalysisResponse(title=title, source=source, original_text=text, **result)
     except HTTPException:
         raise

@@ -3,8 +3,11 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.pytest-tmp-inlegalner/
 .env
 *.pdf
 models/
 data/raw/
 data/private/
+data/processed/inlegalner/
+data/metadata/inlegalner/

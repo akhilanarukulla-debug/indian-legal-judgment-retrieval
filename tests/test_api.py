@@ -69,13 +69,45 @@ def test_pipeline_adapter_contract(monkeypatch):
             assert data.values == ["A sample judgment."]
             return [{"annotations": [{"text": "A sample judgment.", "labels": "FACTS", "entities": [{"value": "Sample"}]}], "summary": "A sample judgment."}]
 
-    service = type("Service", (), {"_get_pipeline": lambda self: FakePipeline()})()
+    from backend.services.opennyai_service import OpenNyAIService
+    service = OpenNyAIService()
+    service._pipeline = FakePipeline()
     fake_package = types.ModuleType("opennyai")
     fake_utils = types.ModuleType("opennyai.utils")
     fake_utils.Data = FakeData
     monkeypatch.setitem(sys.modules, "opennyai", fake_package)
     monkeypatch.setitem(sys.modules, "opennyai.utils", fake_utils)
-    from backend.services.opennyai_service import OpenNyAIService
     output = OpenNyAIService.analyze(service, "A sample judgment.")
     assert output["summary"] == "A sample judgment."
     assert output["entities"] == [{"value": "Sample"}]
+
+
+def test_pipeline_adapter_runs_one_reused_batch(monkeypatch):
+    import sys
+    import types
+    from backend.services.opennyai_service import OpenNyAIService
+
+    class FakeData:
+        def __init__(self, values):
+            self.values = values
+
+    fake_package = types.ModuleType("opennyai")
+    fake_utils = types.ModuleType("opennyai.utils")
+    fake_utils.Data = FakeData
+    monkeypatch.setitem(sys.modules, "opennyai", fake_package)
+    monkeypatch.setitem(sys.modules, "opennyai.utils", fake_utils)
+
+    class FakePipeline:
+        def __init__(self):
+            self.calls = 0
+
+        def __call__(self, data):
+            self.calls += 1
+            return [{"annotations": [], "summary": None, "entities": []} for _ in data.values]
+
+    service = OpenNyAIService()
+    fake_pipeline = FakePipeline()
+    service._pipeline = fake_pipeline
+    results = service.analyze_batch(["First judgment.", "Second judgment."])
+    assert len(results) == 2
+    assert fake_pipeline.calls == 1
