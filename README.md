@@ -5,17 +5,18 @@ An independently maintained prototype for processing Indian court judgments. Ope
 ## Current prototype
 
 - `POST /api/judgments/analyze` accepts JSON judgment text or a text-based PDF upload.
-- Runs OpenNyAI NER, sentence rhetorical-role prediction, and extractive summarization.
+- Runs OpenNyAI NER and returns sentence-level annotations and recognized entities.
+- Current prototype enables NER only; rhetorical-role prediction and summarization are not loaded and `summary` is `null`.
 - Responds with original text, sentence annotations, flattened entities, summary, model name, and limitations.
 - `GET /health` checks that the API process is available.
-- `scripts/demo.py` runs the pipeline on a clearly labeled synthetic sample.
-- Optional InLegalNER routes expose local split status/examples and cached NER evaluation; see `docs/inlegalner.md`.
+- `scripts/demo.py` runs a readable pipeline demo on synthetic text or a small local InLegalNER test sample.
+- InLegalNER split status/examples and resumable NER evaluation are available through API routes; see `docs/inlegalner.md`.
 
 The service loads OpenNyAI lazily. API validation and PDF extraction do not require a model to initialize. If the package or pretrained models cannot initialize, analysis returns HTTP 503 with the observed initialization error. Scanned PDFs are not supported because OCR is not included.
 
 ### Verification status in this workspace
 
-OpenNyAI inference has been run successfully by the project owner on the synthetic sample. The installed `en_legal_ner_sm` model warns that it was trained with spaCy 3.2.2 while the runtime uses spaCy 3.8.18; some postprocessing may be incomplete. Earlier, the original seven API/service tests passed with mocked OpenNyAI outputs. After adding the InLegalNER integration, 18 targeted fixture/mocked tests passed in this workspace; four existing HTTP TestClient tests were not rerun here because the sandbox cannot create the Windows local socketpair they need. No InLegalNER files are present locally, and no full-split evaluation has been run: Hugging Face access is gated and a user token is not configured in this workspace.
+The local InLegalNER Parquet files and manifest report 10,995 train, 1,074 dev, and 4,501 test records. Dataset status and browsing are wired into `/api/dataset/*`. A three-record InLegalNER test-split inference smoke test completed successfully; this confirms data-to-model integration, not model accuracy. No full-split evaluation has been run. The service adds a spaCy sentencizer after NER to meet OpenNyAI's sentence-level postprocessing requirement and configures NER to process judgment segments as whole docs, avoiding OpenNyAI 0.0.15's empty sentence-list combination failure. This changes its `ner_do_sentence_level` option from the package default; treat later scores as measured for this project configuration. The installed `en_legal_ner_sm` model warns that it was trained with spaCy 3.2.2 while the runtime uses spaCy 3.8.18.
 
 ## Setup
 
@@ -54,12 +55,15 @@ Demo and tests:
 
 ```powershell
 python scripts/demo.py
+python scripts/demo.py --dataset-smoke --records 3
 python -m pytest
 ```
 
+The first command shows entity labels and matches from the synthetic example. The second loads a few records from the local InLegalNER test split and runs the same OpenNyAI NER service on them. InLegalNER is an annotated NER dataset; these routes do not yet provide semantic search over a full judgment collection or citation graph exploration.
+
 ## OpenNyAI integration
 
-The adapter follows the documented `from opennyai import Pipeline`, `from opennyai.utils import Data` pattern and passes a one-item `Data([text])` batch to `Pipeline(components=['NER', 'Rhetorical_Role', 'Summarizer'], ...)`. The configured lightweight NER option is `en_legal_ner_sm`; OpenNyAI documents `en_legal_ner_trf` as more accurate but slower. Its output includes sentence-level `annotations` with entity and rhetorical labels and a `summary` field. These predictions are research aids and should be checked against source judgments.
+The adapter follows the documented `from opennyai import Pipeline`, `from opennyai.utils import Data` pattern and passes a `Data(texts)` batch to `Pipeline(components=['NER'], ...)`. The configured lightweight NER option is `en_legal_ner_sm`; OpenNyAI documents `en_legal_ner_trf` as more accurate but slower. OpenNyAI 0.0.15's NER spaCy model has no sentence-boundary component although postprocessing accesses `doc.sents`; the adapter installs an in-memory sentencizer after NER. It also sets `ner_do_sentence_level=False` because the package's sentence-splitting path fails when a judgment segment contains no sentences. Predictions remain research aids and should be checked against source judgments. The rhetorical-role and summary components are not active in this prototype.
 
 Official references:
 

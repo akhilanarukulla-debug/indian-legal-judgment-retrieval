@@ -26,7 +26,7 @@ def _package_version(name: str) -> str:
 MODEL_KEY = (
     f"opennyai=={_package_version('opennyai')}|"
     f"en_legal_ner_sm=={_package_version('en-legal-ner-sm')}|"
-    f"spacy=={_package_version('spacy')}|components=NER,Rhetorical_Role,Summarizer|cpu"
+    f"spacy=={_package_version('spacy')}|components=NER|whole-doc|sentencizer-after-ner|cpu"
 )
 
 

@@ -44,6 +44,9 @@ def test_annotation_parser_rejects_bad_offsets():
 
 def test_missing_huggingface_token_is_actionable(monkeypatch):
     monkeypatch.delenv("HF_TOKEN", raising=False)
+    # Prevent a developer's local .env from repopulating HF_TOKEN during this
+    # negative-path test; the test should be independent of local credentials.
+    monkeypatch.setattr(dataset, "load_dotenv", lambda: None)
     with pytest.raises(dataset.DatasetUnavailable, match="HF_TOKEN"):
         dataset._token()
 

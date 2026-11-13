@@ -61,7 +61,7 @@ def test_pipeline_adapter_contract(monkeypatch):
     import sys
     import types
     class FakeData:
-        def __init__(self, values):
+        def __init__(self, values, **kwargs):
             self.values = values
 
     class FakePipeline:
@@ -88,7 +88,7 @@ def test_pipeline_adapter_runs_one_reused_batch(monkeypatch):
     from backend.services.opennyai_service import OpenNyAIService
 
     class FakeData:
-        def __init__(self, values):
+        def __init__(self, values, **kwargs):
             self.values = values
 
     fake_package = types.ModuleType("opennyai")
@@ -111,3 +111,99 @@ def test_pipeline_adapter_runs_one_reused_batch(monkeypatch):
     results = service.analyze_batch(["First judgment.", "Second judgment."])
     assert len(results) == 2
     assert fake_pipeline.calls == 1
+
+
+def test_pipeline_initialization_adds_sentencizer_after_ner(monkeypatch):
+    import sys
+    import types
+    from backend.services.opennyai_service import OpenNyAIService
+
+    class FakeNLP:
+        def __init__(self):
+            self.pipe_names = ["tok2vec", "ner"]
+            self.added = None
+
+        def has_pipe(self, name):
+            return name in self.pipe_names
+
+        def add_pipe(self, name, after):
+            self.added = (name, after)
+            self.pipe_names.append(name)
+
+    class FakePipeline:
+        def __init__(self, **kwargs):
+            assert kwargs["components"] == ["NER"]
+            assert kwargs["ner_do_sentence_level"] is False
+            self.__ner_extractor__ = types.SimpleNamespace(nlp=FakeNLP())
+
+    fake_package = types.ModuleType("opennyai")
+    fake_package.Pipeline = FakePipeline
+    monkeypatch.setitem(sys.modules, "opennyai", fake_package)
+    service = OpenNyAIService()
+    pipeline = service._get_pipeline()
+    assert pipeline.__ner_extractor__.nlp.added == ("sentencizer", "ner")
+
+
+def test_batch_keeps_sentence_annotations_and_maps_entities(monkeypatch):
+    import sys
+    import types
+    from backend.services.opennyai_service import OpenNyAIService
+
+    class FakeData:
+        def __init__(self, values, **kwargs):
+            self.values = values
+
+    class FakePipeline:
+        def __call__(self, data):
+            return [{"annotations": [
+                {"text": text, "labels": "FACTS", "entities": [
+                    {"text": "Supreme Court", "labels": ["COURT"], "start": 0, "end": 13}
+                ]}
+            ], "summary": None} for text in data.values]
+
+    fake_package = types.ModuleType("opennyai")
+    fake_utils = types.ModuleType("opennyai.utils")
+    fake_utils.Data = FakeData
+    monkeypatch.setitem(sys.modules, "opennyai", fake_package)
+    monkeypatch.setitem(sys.modules, "opennyai.utils", fake_utils)
+    service = OpenNyAIService()
+    service._pipeline = FakePipeline()
+    results = service.analyze_batch(["Supreme Court considered this.", "Supreme Court dismissed it."])
+    assert [item["annotations"][0]["labels"] for item in results] == ["FACTS", "FACTS"]
+    assert results[0]["entities"][0]["labels"] == ["COURT"]
+
+
+def test_service_rejects_empty_or_non_text_batch_items():
+    from backend.services.opennyai_service import OpenNyAIService
+
+    service = OpenNyAIService()
+    assert service.analyze_batch([]) == []
+    with pytest.raises(ValueError, match="non-empty string"):
+        service.analyze("")
+    with pytest.raises(ValueError, match="non-empty string"):
+        service.analyze_batch(["Valid judgment.", " "])
+
+
+def test_inference_exception_is_reported_with_cause(monkeypatch):
+    import sys
+    import types
+    from backend.services.opennyai_service import OpenNyAIService, OpenNyAIUnavailable
+
+    class FakeData:
+        def __init__(self, values, **kwargs):
+            self.values = values
+
+    class BrokenPipeline:
+        def __call__(self, _data):
+            raise ValueError("inference fixture failure")
+
+    fake_package = types.ModuleType("opennyai")
+    fake_utils = types.ModuleType("opennyai.utils")
+    fake_utils.Data = FakeData
+    monkeypatch.setitem(sys.modules, "opennyai", fake_package)
+    monkeypatch.setitem(sys.modules, "opennyai.utils", fake_utils)
+    service = OpenNyAIService()
+    service._pipeline = BrokenPipeline()
+    with pytest.raises(OpenNyAIUnavailable, match="inference fixture failure") as caught:
+        service.analyze("Valid judgment.")
+    assert isinstance(caught.value.__cause__, ValueError)

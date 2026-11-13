@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.pytest-tmp/
 .pytest-tmp-inlegalner/
 .env
 *.pdf
