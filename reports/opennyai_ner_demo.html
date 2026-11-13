@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenNyAI Legal NER Prototype</title>
+<style>
+:root{--ink:#17253b;--muted:#607086;--paper:#f4f7fb;--line:#dce4ee;--blue:#1c4f91;--gold:#ffe59a;--green:#176b52}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Segoe UI,Arial,sans-serif}
+main{max-width:1080px;margin:36px auto;padding:0 22px}header{background:#132b4a;color:white;padding:32px;border-radius:18px}
+h1{margin:0 0 8px;font-size:30px}header p{margin:0;color:#dce8f7}.badge{display:inline-block;margin-top:18px;padding:5px 11px;border-radius:20px;background:#dff3ea;color:var(--green);font-weight:700;font-size:13px}
+section,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}h2{margin:0 0 12px;font-size:21px}h3{margin:18px 0 8px;font-size:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:14px;background:#f4f7fb;border-radius:10px}.stat strong{display:block;font-size:21px}.muted,small{color:var(--muted)}.flow{display:flex;gap:10px;flex-wrap:wrap}.flow span{padding:9px 13px;background:#edf3fa;border-radius:9px;font-weight:600}
+.text{white-space:pre-wrap;background:#fbfcfe;border:1px solid var(--line);padding:18px;border-radius:10px;max-height:360px;overflow:auto}mark{background:var(--gold);border-radius:4px;padding:2px}mark sup{font-size:10px;color:#4d3b00;margin-left:5px}.entities{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px}.entity{border:1px solid var(--line);border-radius:9px;padding:11px;display:grid;gap:5px}.tag{color:var(--blue);font-size:12px;font-weight:700;text-transform:uppercase}.entity small{font-size:12px}ul{padding-left:20px}li{margin:6px 0}li span{font:12px Consolas,monospace;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-size:12px;text-transform:uppercase}.note{border-left:4px solid #d69b20;padding:12px 15px;background:#fff8e6;border-radius:4px;color:#54461e}footer{padding:24px 4px;color:var(--muted);font-size:13px}@media(max-width:700px){.grid{grid-template-columns:1fr}section{overflow-x:auto}}
+</style></head><body><main>
+<header><h1>Indian Judgment Legal NLP</h1><p>OpenNyAI named-entity recognition prototype</p><span class="badge">LIVE INFERENCE COMPLETED</span></header>
+<section><h2>What the prototype does</h2><p>Processes English judgment text and identifies legal entity mentions. It returns sentence spans, entity labels, and character offsets.</p>
+<div class="flow"><span>1. Judgment text</span><span>2. OpenNyAI preprocessing</span><span>3. Legal NER model</span><span>4. Structured annotations</span></div></section>
+<section><h2>Example analysis</h2><p class="muted">Synthetic example only; it is not a real case. Highlighting marks the entity text found by the model.</p>
+<div class="grid"><div class="stat"><strong>1,704</strong>input characters</div><div class="stat"><strong>19</strong>annotation spans</div><div class="stat"><strong>3</strong>entities found</div></div>
+<h3>Judgment text with detected entities</h3><div class="text">FICTIONAL DEMONSTRATION TEXT - NOT A REAL JUDGMENT
+
+IN THE HIGH COURT OF SAMPLE STATE
+AT SAMPLE CITY
+
+Before: The Hon&#x27;ble Justice <mark title="JUDGE">A. Sample<sup>JUDGE</sup></mark>
+Date of order: 12 March 2024
+
+Petitioner: R. Example
+Respondent: <mark title="RESPONDENT">Sample State Public Services Department<sup>RESPONDENT</sup></mark>
+
+Appearances:
+A. Counsel, for the petitioner
+B. Counsel, for the respondent
+
+ORDER
+
+1. The petitioner challenges a fictional administrative decision refusing an application for a public service. The petitioner says that the department did not provide notice of the material on which it relied before making that decision.
+
+2. The respondent department submits that notice was sent to the address recorded in its file. It has not produced a delivery receipt or other record showing that the notice reached the petitioner.
+
+3. The issue for this fictional demonstration is whether the petitioner had a fair opportunity to respond before the application was refused.
+
+4. A decision that may adversely affect a person should follow a fair process. On the fictional record described above, the department has not shown that the petitioner received the notice or had a reasonable opportunity to provide a response. This paragraph is illustrative text for testing software and does not state or summarize a verified legal rule.
+
+5. The fictional decision is set aside. The department may reconsider the application after giving the petitioner notice of the material it proposes to rely on and a reasonable opportunity to respond. No view is expressed on the merits of the application.
+
+This sample uses invented parties, court, location, date, and events. It contains no real case citation and must not be treated as a court order, legal authority, or legal advice.
+</div>
+<h3>Extracted entities</h3><div class="entities"><div class="entity"><span class="tag">COURT</span><strong>High Court Of Sample State 
+At Sample City</strong><small>characters 60:102</small></div><div class="entity"><span class="tag">JUDGE</span><strong>A. Sample</strong><small>characters 133:142</small></div><div class="entity"><span class="tag">RESPONDENT</span><strong>Sample State Public Services Department</strong><small>characters 208:247</small></div></div>
+<h3>Output annotation spans</h3><ul><li><span>0:334</span> Fictional Demonstration Text - Not A Real Judgment In The High Court Of Sample State At Sample City Before: The Hon&#x27;ble Justice A. Sample Date of order: 12 March 2024 Petitioner: R. Example Respondent: Sample State Public Services Department Appearances: A. Counsel, for the petitioner B. Counsel, for the respondent Order 1.</li><li><span>335:443</span> The petitioner challenges a fictional administrative decision refusing an application for a public service.</li><li><span>444:570</span> The petitioner says that the department did not provide notice of the material on which it relied before making that decision.</li><li><span>571:575</span> 2.</li><li><span>576:667</span> The respondent department submits that notice was sent to the address recorded in its file.</li><li class="muted">... 14 more spans</li></ul><p><strong>Summary:</strong> not enabled in this NER-only prototype.</p></section>
+<section><h2>Connection to InLegalNER</h2><p>These rows were read from the local InLegalNER test split and passed through the same NER service. Gold spans are dataset annotations; predictions are OpenNyAI outputs.</p>
+<table><thead><tr><th>Record</th><th>Chars</th><th>Gold</th><th>Predicted</th><th>Exact matches</th><th>Extra</th><th>Missed</th><th>Predicted labels</th></tr></thead><tbody><tr><td>1</td><td>2,005</td><td>21</td><td>23</td><td>1</td><td>22</td><td>20</td><td>COURT=2, DATE=1, JUDGE=1, LAWYER=12, PETITIONER=1, RESPONDENT=6</td></tr><tr><td>2</td><td>1,818</td><td>8</td><td>8</td><td>0</td><td>8</td><td>8</td><td>LAWYER=3, RESPONDENT=5</td></tr><tr><td>3</td><td>731</td><td>8</td><td>6</td><td>4</td><td>2</td><td>4</td><td>JUDGE=4, LAWYER=2</td></tr><tr><td>4</td><td>1,326</td><td>9</td><td>11</td><td>1</td><td>10</td><td>8</td><td>COURT=2, JUDGE=2, LAWYER=3, ORG=1, PETITIONER=2, RESPONDENT=1</td></tr><tr><td>5</td><td>3,175</td><td>6</td><td>6</td><td>1</td><td>5</td><td>5</td><td>GPE=1, JUDGE=2, LAWYER=2, RESPONDENT=1</td></tr><tr><td>6</td><td>866</td><td>6</td><td>6</td><td>0</td><td>6</td><td>6</td><td>COURT=1, JUDGE=1, LAWYER=1, PETITIONER=1, RESPONDENT=2</td></tr><tr><td>7</td><td>646</td><td>3</td><td>3</td><td>0</td><td>3</td><td>3</td><td>COURT=1, PETITIONER=1, RESPONDENT=1</td></tr><tr><td>8</td><td>1,410</td><td>8</td><td>8</td><td>8</td><td>0</td><td>0</td><td>COURT=1, JUDGE=1, LAWYER=4, PETITIONER=1, RESPONDENT=1</td></tr><tr><td>9</td><td>727</td><td>6</td><td>5</td><td>0</td><td>5</td><td>6</td><td>COURT=1, JUDGE=1, LAWYER=2, PETITIONER=1</td></tr><tr><td>10</td><td>737</td><td>3</td><td>5</td><td>0</td><td>5</td><td>3</td><td>COURT=1, DATE=1, OTHER_PERSON=1, PETITIONER=1, RESPONDENT=1</td></tr><tr><td>11</td><td>671</td><td>3</td><td>3</td><td>0</td><td>3</td><td>3</td><td>COURT=1, PETITIONER=1, RESPONDENT=1</td></tr><tr><td>12</td><td>446</td><td>3</td><td>2</td><td>0</td><td>2</td><td>3</td><td>COURT=1, JUDGE=1</td></tr><tr><td>13</td><td>1,106</td><td>15</td><td>14</td><td>0</td><td>14</td><td>15</td><td>COURT=1, JUDGE=1, LAWYER=10, OTHER_PERSON=1, RESPONDENT=1</td></tr><tr><td>14</td><td>860</td><td>8</td><td>7</td><td>0</td><td>7</td><td>8</td><td>DATE=1, JUDGE=1, LAWYER=2, PETITIONER=2, RESPONDENT=1</td></tr><tr><td>15</td><td>772</td><td>3</td><td>3</td><td>0</td><td>3</td><td>3</td><td>COURT=1, PETITIONER=1, RESPONDENT=1</td></tr><tr><td>16</td><td>2,268</td><td>20</td><td>19</td><td>19</td><td>0</td><td>1</td><td>COURT=1, JUDGE=1, LAWYER=14, PETITIONER=2, RESPONDENT=1</td></tr></tbody></table>
+<div class="grid"><div class="stat"><strong>34</strong>exact span + label matches</div><div class="stat"><strong>95</strong>model-only predictions</div><div class="stat"><strong>96</strong>gold annotations missed</div></div>
+<p><strong>Three-record micro P/R/F1:</strong> 0.264 / 0.262 / 0.263 <span class="muted">(smoke sample only)</span></p>
+<div class="note"><strong>Interpretation:</strong> this small sample demonstrates dataset loading and inference, not representative accuracy. OpenNyAI preprocessing can shift text offsets; offset alignment must be validated before reporting these exact-match figures as model performance.</div></section>
+<section><h2>Current scope and limitations</h2><ul><li>NER only; rhetorical-role classification and summarization are disabled.</li><li>No semantic judgment search, citation graph, or knowledge graph is implemented yet.</li><li>Runs on CPU. The installed spaCy model reports it was trained with spaCy 3.2.2; this environment uses spaCy 3.8.18.</li></ul></section>
+<footer>Generated locally by scripts/demo.py. No full-split evaluation was run.</footer></main></body></html>

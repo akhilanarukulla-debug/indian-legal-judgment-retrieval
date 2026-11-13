@@ -56,10 +56,11 @@ Demo and tests:
 ```powershell
 python scripts/demo.py
 python scripts/demo.py --dataset-smoke --records 3
+python scripts/demo.py --html-report reports/opennyai_ner_demo.html
 python -m pytest
 ```
 
-The first command shows entity labels and matches from the synthetic example. The second loads a few records from the local InLegalNER test split and runs the same OpenNyAI NER service on them. InLegalNER is an annotated NER dataset; these routes do not yet provide semantic search over a full judgment collection or citation graph exploration.
+The first command shows entity labels and matches from the synthetic example. The second loads a few records from the local InLegalNER test split and runs the same OpenNyAI NER service on them. The HTML report combines a highlighted synthetic judgment with a small gold-versus-prediction table; open it with `Start-Process reports/opennyai_ner_demo.html`. InLegalNER is an annotated NER dataset; these routes do not yet provide semantic search over a full judgment collection or citation graph exploration.
 
 ## OpenNyAI integration
 

@@ -1,12 +1,28 @@
-SYNTHETIC TRAINING EXAMPLE — NOT A REAL CASE
+FICTIONAL DEMONSTRATION TEXT - NOT A REAL JUDGMENT
 
-IN THE FICTIONAL HIGH COURT OF SAMPLE STATE
-Sample Citizen v. Sample Department
+IN THE HIGH COURT OF SAMPLE STATE
+AT SAMPLE CITY
 
-JUDGMENT
+Before: The Hon'ble Justice A. Sample
+Date of order: 12 March 2024
 
-This fictional appeal concerns whether a public office gave adequate notice before refusing an application. The trial forum found that the applicant had not received a copy of the decision. The appellant submits that the absence of notice prevented a meaningful opportunity to respond. The respondent argues that the governing procedure was followed.
+Petitioner: R. Example
+Respondent: Sample State Public Services Department
 
-The issue is whether the applicant received a fair opportunity to be heard. A fair hearing requires notice and a reasonable opportunity to present relevant material. On this hypothetical record, the department has produced no proof of service. The refusal is therefore set aside and the matter is remitted for reconsideration after notice to both parties.
+Appearances:
+A. Counsel, for the petitioner
+B. Counsel, for the respondent
 
-This text is invented solely for software testing and does not describe actual law, people, courts, or proceedings.
+ORDER
+
+1. The petitioner challenges a fictional administrative decision refusing an application for a public service. The petitioner says that the department did not provide notice of the material on which it relied before making that decision.
+
+2. The respondent department submits that notice was sent to the address recorded in its file. It has not produced a delivery receipt or other record showing that the notice reached the petitioner.
+
+3. The issue for this fictional demonstration is whether the petitioner had a fair opportunity to respond before the application was refused.
+
+4. A decision that may adversely affect a person should follow a fair process. On the fictional record described above, the department has not shown that the petitioner received the notice or had a reasonable opportunity to provide a response. This paragraph is illustrative text for testing software and does not state or summarize a verified legal rule.
+
+5. The fictional decision is set aside. The department may reconsider the application after giving the petitioner notice of the material it proposes to rely on and a reasonable opportunity to respond. No view is expressed on the merits of the application.
+
+This sample uses invented parties, court, location, date, and events. It contains no real case citation and must not be treated as a court order, legal authority, or legal advice.
