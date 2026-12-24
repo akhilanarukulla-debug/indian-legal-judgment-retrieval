@@ -17,7 +17,49 @@ def health() -> dict[str, str]:
     return {"status": "ok", "nlp": "lazy-loaded"}
 
 
-@app.post("/api/judgments/analyze", response_model=AnalysisResponse)
+@app.post(
+    "/api/judgments/analyze",
+    response_model=AnalysisResponse,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["text"],
+                        "properties": {
+                            "title": {"type": "string", "maxLength": 300},
+                            "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000000,
+                                "description": "Judgment text to analyze.",
+                            },
+                        },
+                    },
+                    "example": {
+                        "title": "Synthetic sample",
+                        "text": "The court considered the appeal and dismissed it.",
+                    },
+                },
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file"],
+                        "properties": {
+                            "file": {
+                                "type": "string",
+                                "format": "binary",
+                                "description": "Text-based PDF judgment (maximum 20 MiB).",
+                            }
+                        },
+                    }
+                },
+            },
+        }
+    },
+)
 async def analyze_judgment(request: Request) -> AnalysisResponse:
     """Analyze plain text JSON or an uploaded text-based PDF (multipart/form-data)."""
     content_type = request.headers.get("content-type", "")

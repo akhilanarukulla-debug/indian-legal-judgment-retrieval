@@ -18,6 +18,14 @@ def test_rejects_wrong_content_type():
     assert response.status_code == 415
 
 
+def test_analyze_openapi_documents_json_and_pdf_request_bodies():
+    request_body = app.openapi()["paths"]["/api/judgments/analyze"]["post"]["requestBody"]
+    assert request_body["required"] is True
+    assert set(request_body["content"]) == {"application/json", "multipart/form-data"}
+    assert "text" in request_body["content"]["application/json"]["schema"]["properties"]
+    assert request_body["content"]["multipart/form-data"]["schema"]["properties"]["file"]["format"] == "binary"
+
+
 def test_rejects_non_pdf_upload():
     response = client.post("/api/judgments/analyze", files={"file": ("notes.txt", b"hello")})
     assert response.status_code == 415
