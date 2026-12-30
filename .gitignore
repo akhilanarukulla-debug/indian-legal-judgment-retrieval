@@ -12,3 +12,4 @@ data/raw/
 data/private/
 data/processed/inlegalner/
 data/metadata/inlegalner/
+data/processed/faiss/
